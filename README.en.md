@@ -21,79 +21,45 @@
 
 ## Changelog
 
-The full changelog (1 entry) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). Per-release summaries: [Releases](../../releases).
+The full changelog (2 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). Per-release summaries: [Releases](../../releases).
 
-# ReachExtender (fork)
+# ReachExtender
+
+A client mod that extends the interaction range for loot and doors. Slightly off-center aim still picks items up, and items sunk below the floor can be reached within the configured depth.
+
+Current baseline: **SPT 5.0**.
 
 > **Original author · Original source**
 > **Mattdokn** — https://hub.sp-tarkov.com/files/file/1758-reach-extender/
 >
-> This repository is a **fork** of the original above. Features are unchanged; it is only **ported to build and run on SPT 4.1**.
-
-Extends loot/door interaction range. Sphere casting allows slightly off-center aiming to pick up items, including items below floors within the configured distance.
-
-Current baseline: **SPT 4.1**.
+> This repository is a **fork** of the original above, with the same features.
 
 ![Sphere casting](Reach%20Extender%20Sphere%20Casting.gif)
 
----
+## Settings (F12)
 
-## Changes for the 4.1 port
+| Setting | Default | Range | Meaning |
+|---|---|---|---|
+| Loot/Container Interaction Distance | 2.0 | 0–20 | Reach for items and containers (game default 1.3) |
+| Door Interaction Distance | 1.0 | 0–5 | Reach for doors |
+| How far to reach below floors to loot | 0.75 | 0–5 | Depth for items below the floor (0 = off) |
+| Sphere Cast Radius | 0.1 | 0–2 | How far off-center your aim may be (0 = off) |
+| Show debug sphere | Off | | Draws that radius as a sphere on screen |
 
-**One type name:** `EFTPhysicsClass` → `PhysicsExtensions` (3 locations).
+Changes apply immediately, even during a raid.
 
-Cross-checked against two independent sources:
+## Installation
 
-| Source | Result |
+Extract `ReachExtender-2.0.0.zip` from the release into your SPT folder.
+
+| File | Location |
 |---|---|
-| SPT 4.1 wiki `Class_Name_Mappings.md` | `` `EFTPhysicsClass` `` → `` `PhysicsExtensions` `` |
-| assembly-tool `GClass-Mappings.json5` | Same type, `NewName: "PhysicsExtensions"` |
+| `ReachExtender.dll` | `BepInEx/plugins/` |
 
-Both tables match line by line down to nested types (`Class421`, `SyncTransformsClass`, `GClass745`, etc.), confirming they refer to the same type. Its namespace remains global.
-
-The rest (`EFTHardSettings`, `GameWorld`, `FindInteractable`, `InteractiveLootMaskWPlayer`, `LootMaskObstruction`, `LOOT_RAYCAST_DISTANCE`, etc.) were already real names and are absent from the rename table, so they remain unchanged.
-
-### Evidence that this is the only rename
-
-The repository included a 4.0 `Assembly-CSharp.dll`, allowing actual compilation against it:
-
-| | Result |
-|---|---|
-| Original source × 4.0 assembly | **Build passed** |
-| Renamed source × 4.0 assembly | **Only one error**: `error CS0103: The name 'PhysicsExtensions' does not exist` |
-
-This is the only name that breaks against 4.0; the rest of the code remains valid for both 4.0 and 4.1.
-
----
-
-## Build settings were also reworked
-
-- Old csproj → SDK style; `net471` → `netstandard2.1`.
-- **Removed the bundled `References/` folder (14MB).** Its 4.0 DLLs produce plugins targeting types absent in 4.1. The 4.0 `Assembly-CSharp` resolves every name in this project without complaint, making the incorrect result **silent**. References now come from the actual installation.
-- Removed `Properties/AssemblyInfo.cs`, moving values into the csproj.
-- The release ZIP is now written **outside** its input folder. Writing inside makes it read the file it is creating, causing a “used by another process” error.
-
-## Building
+## Build
 
 ```
-dotnet build ReachExtender.sln
+dotnet build ReachExtender/ReachExtender.csproj -c Release
 ```
 
-Paths come from `SptRoot`, defaulting to `E:\SPT 4.1`. Override through `-p:SptRoot=...` or an environment variable of the same name. Incorrect paths give an explanatory error:
-
-```
-error : SptRoot 'D:\wrong' does not look like an SPT install
-        (missing EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll).
-```
-
-Builds copy directly to `$(SptRoot)\BepInEx\plugins\` and also create `Release\ReachExtender.zip`.
-
-## Settings (BepInEx Configuration Manager, F12)
-
-| Setting | Default |
-|---|---|
-| Loot/Container Interaction Distance | 2.0 (game default 1.3) |
-| Door Interaction Distance | 1.0 |
-| How far to reach below floors to loot | 0.75 (0 = off) |
-| Sphere Cast Radius | 0.1 (0 = off) |
-| Show debug sphere | Off |
+This creates `release/ReachExtender-<version>.zip`. No game installation is needed to build.
