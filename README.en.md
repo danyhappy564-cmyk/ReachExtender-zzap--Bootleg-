@@ -29,6 +29,8 @@ A client mod that extends the interaction range for loot and doors. Slightly off
 
 Current baseline: **SPT 5.0**.
 
+On SPT 4.1, use the [previous release (4.1)](https://github.com/danyhappy564-cmyk/ReachExtender-zzap--Bootleg-/releases/tag/4.1). Its source is on the [`4.1` branch](https://github.com/danyhappy564-cmyk/ReachExtender-zzap--Bootleg-/tree/refs/heads/4.1).
+
 > **Original author · Original source**
 > **Mattdokn** — https://hub.sp-tarkov.com/files/file/1758-reach-extender/
 >
